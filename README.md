@@ -20,6 +20,7 @@ Aucun compte, aucune installation : le lien s'ouvre sur ordinateur, tablette ou 
 | ✅ QCM | 25 questions avec explication après chaque réponse et bilan final des notions à revoir |
 | ⏳ Chronologie | 13 étapes clés (622 → 1492) à replacer dans l'ordre, avec frise corrigée |
 | 🏛️ Les califats | Le tableau des califats à compléter (capitales, dates, branche, territoires) avec vérification et corrigé |
+| 🏁 Fin du cours | Croisades, Reconquista et échanges en 3 jeux : 20 flashcards (notions officielles : croisade, États latins d'Orient, comptoir…), 25 questions de QCM avec score, et un mot croisé de 12 mots (URBAIN, SALADIN, VENISE, MOZARABE…) |
 
 ## Technique
 

@@ -72,6 +72,27 @@
   table.hydra th{background:#efe7d2; font-weight:normal; color:var(--blue);}
   table.hydra select{font-family:inherit; padding:4px; border:1px solid var(--border); border-radius:5px; background:#fff; max-width:100%;}
   td.ok{background:var(--green-l);} td.ko{background:var(--red-l);}
+  /* Fin du cours */
+  .fin-sub{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:16px;}
+  .fin-sub button{font-family:inherit; font-size:.9rem; padding:7px 16px; border:1px solid var(--border); background:#faf7ee; border-radius:20px; cursor:pointer; transition:.15s;}
+  .fin-sub button:hover{background:#f0e9d8;}
+  .fin-sub button.active{background:var(--gold); color:#fff; border-color:var(--gold);}
+  .fin-mode{display:none;}
+  .fin-mode.visible{display:block; animation:fade .25s;}
+  /* Mots croisés */
+  .mc-scroll{overflow-x:auto; padding:6px 0;}
+  table.mc{border-collapse:collapse; margin:0 auto;}
+  table.mc td{width:32px; height:32px; padding:0; position:relative; border:1px solid transparent;}
+  table.mc td.case{border:1px solid var(--border); background:var(--card);}
+  table.mc td.case input{width:100%; height:100%; border:none; text-align:center; font-family:inherit; font-size:1rem; text-transform:uppercase; background:transparent; outline:none; padding:0;}
+  table.mc td.case input:focus{background:var(--blue-l);}
+  table.mc td.case.ok{background:var(--green-l);}
+  table.mc td.case.ko{background:var(--red-l);}
+  table.mc td.case .num{position:absolute; top:1px; left:2px; font-size:.62rem; color:var(--muted); pointer-events:none; line-height:1;}
+  .mc-clues{display:flex; flex-wrap:wrap; gap:18px; justify-content:center; margin-top:18px;}
+  .mc-clues > div{min-width:280px; flex:1;}
+  .mc-clues h3{font-weight:normal; color:var(--gold); font-size:1rem; margin-bottom:6px;}
+  .mc-clues ol{padding-left:22px; line-height:1.8; font-size:.95rem;}
   footer{text-align:center; color:var(--muted); font-size:.8rem; padding:20px;}
   .progress-bar{height:6px; background:#eee4cd; border-radius:3px; overflow:hidden; margin-bottom:16px;}
   .progress-bar>div{height:100%; background:var(--gold); width:0; transition:width .3s;}
@@ -90,6 +111,7 @@
   <button data-tab="qcm">✅ QCM</button>
   <button data-tab="chrono">⏳ Chronologie</button>
   <button data-tab="califats">🏛️ Les califats</button>
+  <button data-tab="fin">🏁 Fin du cours</button>
 </nav>
 
 <main>
@@ -216,6 +238,51 @@
       <button class="btn secondary" id="hydra-show">Voir le corrigé</button>
     </div>
   </section>
+
+  <!-- ============================================================ FIN DU COURS -->
+  <section id="fin" class="panel">
+    <h2 style="display:block; text-align:center;">Fin du cours : croisades, Reconquista et échanges</h2>
+    <div class="fin-sub">
+      <button data-mode="fin-flash" class="active">🗂️ Flashcards</button>
+      <button data-mode="fin-qcm">✅ QCM</button>
+      <button data-mode="fin-mots">🧩 Mots croisés</button>
+    </div>
+
+    <div id="fin-flash" class="fin-mode visible">
+      <div class="flash-zone">
+        <div class="flashcard" id="f2-card">
+          <div class="term" id="f2-term"></div>
+          <div class="def" id="f2-def"></div>
+          <div class="hint">Clique sur la carte pour retourner</div>
+        </div>
+        <div class="flash-nav">
+          <button class="btn secondary" id="f2-prev">← Précédent</button>
+          <span class="flash-count" id="f2-count"></span>
+          <button class="btn secondary" id="f2-next">Suivant →</button>
+        </div>
+        <button class="btn" id="f2-shuffle" style="margin-top:14px;">🔀 Mélanger</button>
+      </div>
+    </div>
+
+    <div id="fin-qcm" class="fin-mode">
+      <div id="f2-qcm-content"></div>
+    </div>
+
+    <div id="fin-mots" class="fin-mode">
+      <div class="tip">Complète la grille avec les indices ci-dessous, puis vérifie. Les cases partagées t'aident : une bonne lettre en traverse en croise une autre !</div>
+      <div class="mc-scroll"><table class="mc" id="mc-table"></table></div>
+      <div class="mc-clues">
+        <div><h3>Horizontalement →</h3><ol id="mc-clues-h"></ol></div>
+        <div><h3>Verticalement ↓</h3><ol id="mc-clues-v"></ol></div>
+      </div>
+      <div class="tip" id="mc-feedback" style="display:none;"></div>
+      <div style="text-align:center; margin:12px 0;">
+        <button class="btn" id="mc-check">Vérifier</button>
+        <button class="btn secondary" id="mc-show">Voir le corrigé</button>
+        <button class="btn secondary" id="mc-clear">Tout effacer</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>App de révision · Histoire 5<sup>e</sup> · Chapitre 2 « Chrétientés et Islam » — fonctionne hors ligne, aucune donnée n'est envoyée.</footer>
@@ -305,6 +372,74 @@ var CALIFATS = {
     ["Péninsule arabique", "Espagne, Maghreb, Asie centrale, Inde", "Irak, Iran, Moyen-Orient", "Maghreb, Égypte, Proche-Orient"]
   ]
 };
+
+/* ============================== DONNÉES FIN DU COURS ============================== */
+
+var FIN_NOTIONS = [
+  {titre:"Terre sainte", def:"Région de Jérusalem, ville sainte des chrétiens : les Turcs musulmans empêchent les pèlerins occidentaux de s'y rendre librement."},
+  {titre:"Croisades", def:"Expéditions militaires et religieuses menées par les chrétiens d'Occident pour délivrer les lieux saints passés sous domination musulmane. Huit croisades principales entre 1095 et 1270."},
+  {titre:"Urbain II", def:"Le pape qui lance la première croisade en 1095 pour « libérer » l'accès aux lieux saints."},
+  {titre:"États latins d'Orient", def:"États du Proche-Orient fondés puis administrés par les chrétiens d'Occident au lendemain de la première croisade (à partir de 1098, après la prise de Jérusalem en 1099). Le dernier tombe en 1291."},
+  {titre:"Saladin", def:"Chef musulman qui reprend Jérusalem aux croisés en 1187."},
+  {titre:"4e croisade", def:"Croisade lancée depuis Venise : elle se termine à Constantinople, que les croisés pillent en 1204."},
+  {titre:"Sac de Constantinople (1204)", def:"Pillage de la capitale de l'Empire byzantin par les croisés de la 4e croisade, partie de Venise avec qui Constantinople entretient des relations conflictuelles."},
+  {titre:"Reconquista", def:"Mot espagnol qui signifie « reconquête » : la lente reconquête de la péninsule ibérique par les chrétiens face aux musulmans."},
+  {titre:"Omeyyades", def:"Dynastie musulmane qui conquiert presque toute la péninsule ibérique au VIIIe siècle (arrivée en 711)."},
+  {titre:"Poitiers (732)", def:"Bataille où Charles Martel arrête l'avancée des musulmans dans l'ouest de la France."},
+  {titre:"Grenade (1492)", def:"Le 2 janvier 1492, les souverains chrétiens prennent Grenade : après 7 siècles de présence, l'islam est chassé de la péninsule ibérique. La Reconquista s'achève."},
+  {titre:"Boabdil", def:"Dernier sultan musulman de Grenade. « Il pleura comme une femme ce qu'il n'avait su défendre comme un homme. »"},
+  {titre:"Venise", def:"Avec Gênes et Pise, ville italienne qui tire avantage du commerce méditerranéen à partir du XIIe siècle. Grâce à des avantages fiscaux, elle se construit un véritable empire maritime et commercial ; les pèlerins vers la Terre sainte y font escale."},
+  {titre:"Comptoir", def:"Établissement commercial d'une compagnie marchande dans un pays d'outre-mer. Les villes italiennes obtiennent le droit d'en créer dans l'Empire byzantin et dans les ports musulmans."},
+  {titre:"Épices", def:"Avec la soie, produits de luxe partant d'Orient vers l'Occident ; en sens inverse, le bois et les minerais partent d'Occident. Les croisades ouvrent de nouvelles routes commerciales."},
+  {titre:"Cordoue", def:"Capitale du califat en Al-Andalus : souks et caravansérails, marchandises venues de toute la Méditerranée. Les musulmans y font découvrir la science et les savoirs des savants et philosophes arabes et grecs."},
+  {titre:"Caravansérail", def:"Lieu où les marchands font halte pendant leurs voyages."},
+  {titre:"Mozarabe", def:"Nom donné aux chrétiens vivant en terre musulmane en Espagne. Le « Mozarabe andalou » désigne les rencontres entre civilisations."},
+  {titre:"Tolède", def:"Avec l'Andalousie et la Sicile, lieu où les civilisations de la Méditerranée sont les plus réunies : chrétiens, juifs et musulmans y vivent ensemble en paix."},
+  {titre:"Chiffre zéro", def:"Savoir mathématique que les Arabes diffusent vers l'Occident, avec leurs connaissances en médecine."}
+];
+
+var FIN_QCM = [
+  {q:"Qui empêche les pèlerins occidentaux de se rendre librement en Terre sainte ?", a:["Les Turcs musulmans", "Les croisés", "Les Mongols", "Les Byzantins"], c:0, e:"Les Turcs musulmans dominent la région : le pape lance alors les croisades."},
+  {q:"Pourquoi le pape lance-t-il les croisades ?", a:["Pour conquérir l'Espagne", "Pour reprendre puis conserver Jérusalem, ville sainte des chrétiens", "Pour combattre les Byzantins", "Pour commercer avec l'Orient"], c:1, e:"Objectif : reprendre et conserver Jérusalem, ville sainte des chrétiens."},
+  {q:"Combien de croisades principales compte-t-on ?", a:["3", "5", "8", "12"], c:2, e:"Huit croisades principales se déroulent entre 1095 et 1270."},
+  {q:"Qui lance la première croisade en 1095 ?", a:["Le roi de France", "L'empereur byzantin", "Saladin", "Le pape Urbain II"], c:3, e:"Le pape Urbain II veut « libérer » l'accès aux lieux saints."},
+  {q:"En quelle année les croisés s'emparent-ils de Jérusalem ?", a:["1095", "1099", "1187", "1270"], c:1, e:"Prise de Jérusalem en 1099 : les croisés créent ensuite les États latins d'Orient."},
+  {q:"Qui reprend Jérusalem en 1187 ?", a:["Saladin", "Urbain II", "Charles Martel", "Boabdil"], c:0, e:"Saladin, chef musulman, reprend la ville aux croisés."},
+  {q:"En quelle année le dernier État latin d'Orient tombe-t-il ?", a:["1187", "1270", "1291", "1492"], c:2, e:"Le dernier État latin tombe en 1291."},
+  {q:"Où se termine la 4e croisade, lancée depuis Venise ?", a:["À Jérusalem", "À Grenade", "À Constantinople, pillée par les croisés", "À Cordoue"], c:2, e:"La 4e croisade se détourne vers Constantinople : les croisés pillent (sac) la capitale de l'Empire byzantin en 1204."},
+  {q:"Que signifie « Reconquista » ?", a:["La reconquête de l'Espagne par les musulmans", "La lente reconquête de la péninsule ibérique par les chrétiens", "La reconquête de Jérusalem", "Une croisade espagnole"], c:1, e:"Mot espagnol : la reconquête des territoires pris aux musulmans par les royaumes chrétiens du Nord."},
+  {q:"Que se passe-t-il le 2 janvier 1492 ?", a:["La première croisade est lancée", "Saladin reprend Jérusalem", "La prise de Grenade : la Reconquista s'achève", "Les Omeyyades arrivent en Espagne"], c:2, e:"La victoire chrétienne à Grenade chasse l'islam de la péninsule ibérique après 7 siècles de présence."},
+  {q:"En 732, qui arrête l'avancée des musulmans ?", a:["Charlemagne", "Charles Martel, à Poitiers", "Le pape", "Les Byzantins"], c:1, e:"Charles Martel arrête les musulmans à Poitiers en 732."},
+  {q:"Comment s'appelle le dernier sultan de Grenade ?", a:["Saladin", "Boabdil", "Urbain", "Al-Mamûn"], c:1, e:"Boabdil. On dit de lui : « Il pleura comme une femme ce qu'il n'avait su défendre comme un homme. »"},
+  {q:"Jusqu'au XIe siècle, le commerce en Méditerranée est aux mains de…", a:["…des Byzantins et des Arabes", "…des villes italiennes", "…des croisés", "…des Catalans"], c:0, e:"Avec les croisades, de nouvelles routes commerciales s'ouvrent : le commerce s'intensifie."},
+  {q:"Après les croisades, quelles villes italiennes tirent avantage du commerce méditerranéen ?", a:["Madrid et Tolède", "Venise, Gênes et Pise", "Le Caire et Rabat", "Constantinople et Damas"], c:1, e:"À partir du XIIe siècle, ces villes obtiennent le droit de créer des comptoirs dans l'Empire byzantin et dans les ports musulmans."},
+  {q:"Qu'est-ce qu'un comptoir ?", a:["Un lieu où les marchands font halte", "Un établissement commercial d'une compagnie marchande dans un pays d'outre-mer", "Un souk musulman", "Un navire de commerce vénitien"], c:1, e:"Les villes italiennes obtiennent le droit d'en créer dans l'Empire byzantin et dans les ports musulmans."},
+  {q:"Quelle ville se construit un véritable empire maritime et commercial grâce à des avantages fiscaux ?", a:["Gênes", "Pise", "Venise", "Amalfi"], c:2, e:"Venise : les pèlerins vers la Terre sainte y font aussi escale."},
+  {q:"Quels produits partent d'Orient vers l'Occident ?", a:["La soie et les épices", "Le bois et les minerais", "Du sel uniquement", "Des armes"], c:0, e:"Avec les croisades, de nombreux produits sont échangés : soie et épices d'Orient, bois et minerais d'Occident."},
+  {q:"Et quels produits partent d'Occident vers l'Orient ?", a:["La soie et les épices", "Le bois et les minerais", "Des pierres précieuses", "Du papier"], c:1, e:"Le bois et les minerais partent d'Occident ; la soie et les épices arrivent d'Orient."},
+  {q:"Que diffusent les Arabes en mathématiques vers l'Occident ?", a:["La géométrie d'Euclide", "Le chiffre zéro", "La table de multiplication", "Le calcul mental"], c:1, e:"Les Arabes diffusent le chiffre zéro et leurs connaissances en médecine ; les œuvres antiques sont traduites en arabe puis en latin."},
+  {q:"Où les civilisations de la Méditerranée sont-elles les plus réunies ?", a:["À Tolède, en Andalousie et en Sicile", "À Paris et à Rome", "À Bagdad", "À Poitiers"], c:0, e:"La tolérance permet aux chrétiens, juifs et musulmans d'y vivre ensemble en paix ; les œuvres d'art réunissent les influences byzantines, arabes et occidentales."},
+  {q:"En 1204, que se passe-t-il à Constantinople ?", a:["Elle est prise par les musulmans", "Elle est pillée par les croisés de la 4e croisade", "Saladin la conquiert", "Rien, la ville prospère"], c:1, e:"C'est le sac de Constantinople : la 4e croisade est lancée de Venise, ville en relations conflictuelles avec Constantinople."},
+  {q:"Quelle est la capitale du califat en Al-Andalus ?", a:["Grenade", "Cordoue", "Tolède", "Séville"], c:1, e:"Cordoue possède de nombreux souks et caravansérails ; ses marchands s'enrichissent grâce aux marchandises venues de toute la Méditerranée."},
+  {q:"Qu'est-ce qu'un caravansérail ?", a:["Un lieu où les marchands font halte", "Un comptoir vénitien", "Une forteresse musulmane", "Un navire marchand"], c:0, e:"À Cordoue, comme dans tout l'empire, les caravansérails accueillent les marchands de passage."},
+  {q:"Que découvrent les habitants d'Al-Andalus grâce aux musulmans ?", a:["La science et les savoirs des savants et philosophes arabes et grecs", "Uniquement le commerce", "La navigation", "L'écriture"], c:0, e:"Le calife fait venir des ouvrages d'Orient et d'Occident ; les styles architecturaux, comme le mozarabe, se partagent aussi."},
+  {q:"Quelles influences artistiques marquent Venise ?", a:["L'influence byzantine et les savoir-faire syriens et égyptiens", "Aucune influence étrangère", "Uniquement l'influence française", "L'influence viking"], c:0, e:"Les Vénitiens s'inspirent des savoir-faire étrangers (comme la verrerie syrienne et égyptienne) et se les approprient pour leurs propres productions."}
+];
+
+var MOTS = [
+  {mot:"URBAIN", lig:0, col:0, horiz:false, indice:"Pape qui lance la première croisade en 1095."},
+  {mot:"RECONQUISTA", lig:1, col:0, horiz:true, indice:"Reconquête lente de la péninsule ibérique par les chrétiens."},
+  {mot:"COMPTOIRS", lig:1, col:2, horiz:false, indice:"Établissements commerciaux que les villes italiennes créent outre-mer."},
+  {mot:"TOLEDE", lig:13, col:4, horiz:true, indice:"Ville d'Espagne où chrétiens, juifs et musulmans vivent ensemble."},
+  {mot:"JERUSALEM", lig:3, col:5, horiz:false, indice:"Ville sainte prise par les croisés en 1099."},
+  {mot:"VENISE", lig:4, col:4, horiz:true, indice:"Première ville italienne du commerce méditerranéen."},
+  {mot:"CROISADES", lig:2, col:12, horiz:false, indice:"Expéditions militaires chrétiennes pour libérer la Terre sainte."},
+  {mot:"OMEYYADES", lig:6, col:7, horiz:false, indice:"Dynastie musulmane arrivée en Espagne au VIIIe siècle."},
+  {mot:"MOZARABE", lig:7, col:7, horiz:true, indice:"Chrétien vivant en terre musulmane en Espagne."},
+  {mot:"SALADIN", lig:6, col:10, horiz:false, indice:"Chef musulman qui reprend Jérusalem en 1187."},
+  {mot:"GRENADE", lig:8, col:1, horiz:true, indice:"Ville prise le 2 janvier 1492 : fin de la Reconquista."},
+  {mot:"EPICES", lig:7, col:14, horiz:false, indice:"Poivre, safran, cannelle : produits de luxe venus d'Orient."}
+];
 
 /* ============================== OUTILS ============================== */
 
@@ -571,6 +706,212 @@ function showHydra(){
   fb.innerHTML = "Corrigé affiché. Cache-le et réessaie de tête : <button class='btn secondary' onclick='document.querySelectorAll(\"#hydra-table select\").forEach(function(s){s.value=\"?\";s.parentElement.classList.remove(\"ok\",\"ko\")});document.getElementById(\"hydra-feedback\").style.display=\"none\"'>Tout effacer</button>";
 }
 
+/* ============================== FIN DU COURS : FLASHCARDS ============================== */
+
+var f2Index = 0, f2Liste = FIN_NOTIONS.slice();
+
+function initFlash2(){
+  document.getElementById("f2-card").addEventListener("click", function(){
+    this.classList.toggle("flipped");
+  });
+  document.getElementById("f2-prev").onclick = function(){ f2Index = (f2Index - 1 + f2Liste.length) % f2Liste.length; showFlash2(); };
+  document.getElementById("f2-next").onclick = function(){ f2Index = (f2Index + 1) % f2Liste.length; showFlash2(); };
+  document.getElementById("f2-shuffle").onclick = function(){ f2Liste = melanger(f2Liste); f2Index = 0; showFlash2(); };
+  f2Liste = melanger(f2Liste);
+  showFlash2();
+}
+
+function showFlash2(){
+  var n = f2Liste[f2Index];
+  var card = document.getElementById("f2-card");
+  card.classList.remove("flipped");
+  document.getElementById("f2-term").textContent = n.titre;
+  document.getElementById("f2-def").textContent = n.def;
+  document.getElementById("f2-count").textContent = (f2Index + 1) + " / " + f2Liste.length;
+}
+
+/* ============================== FIN DU COURS : QCM ============================== */
+
+var f2Questions = [], f2Pos = 0, f2Score = 0, f2Erreurs = [];
+
+function initQcm2(){ startQcm2(); }
+
+function startQcm2(){
+  f2Questions = melanger(FIN_QCM);
+  f2Pos = 0; f2Score = 0; f2Erreurs = [];
+  renderQcm2();
+}
+
+function renderQcm2(){
+  var zone = document.getElementById("f2-qcm-content");
+  zone.innerHTML = "";
+  if(f2Pos >= f2Questions.length){
+    var pct = Math.round(f2Score / f2Questions.length * 100);
+    var msg = pct >= 80 ? "🏆 Excellent, tu maîtrises la fin du cours !" : pct >= 60 ? "👍 Bien, encore quelques révisions et c'est parfait." : "💪 Courage : relis les flashcards puis retente le QCM !";
+    var box = el("div", "result-box");
+    box.appendChild(el("div", "score", f2Score + " / " + f2Questions.length));
+    box.appendChild(el("div", "msg", msg));
+    if(f2Erreurs.length){
+      var det = el("div", "card", "<h3 style='color:var(--red);'>À revoir :</h3><ul>" +
+        f2Erreurs.map(function(q){ return "<li>" + q.q + "<br><small><strong>Réponse :</strong> " + q.a[q.c] + "</small></li>"; }).join("") + "</ul>");
+      box.appendChild(det);
+    }
+    var b = el("button", "btn", "Recommencer");
+    b.onclick = startQcm2;
+    box.appendChild(b);
+    zone.appendChild(box);
+    return;
+  }
+  var q = f2Questions[f2Pos];
+  var wrap = el("div", "card");
+  var barre = el("div", "progress-bar"); barre.innerHTML = "<div style='width:" + (f2Pos / f2Questions.length * 100) + "%'></div>";
+  wrap.appendChild(barre);
+  wrap.appendChild(el("div", "qcm-header", "<span>Question " + (f2Pos + 1) + " / " + f2Questions.length + "</span><span>Score : " + f2Score + "</span>"));
+  wrap.appendChild(el("div", "question-text", q.q));
+  var answers = el("div", "answers");
+  var ordre = q.a.map(function(_, i){ return i; });
+  melanger(ordre).forEach(function(i){
+    var b = el("button", "answer", q.a[i]);
+    b.onclick = function(){
+      var btns = answers.querySelectorAll("button");
+      btns.forEach(function(x){ x.disabled = true; });
+      if(i === q.c){ b.classList.add("correct"); f2Score++; }
+      else{
+        b.classList.add("wrong");
+        btns[q.c].classList.add("correct");
+        f2Erreurs.push(q);
+      }
+      wrap.appendChild(el("div", "explanation", "💡 " + q.e));
+      var next = el("button", "btn", f2Pos + 1 < f2Questions.length ? "Question suivante →" : "Voir mon résultat 🎯");
+      next.style.marginTop = "14px";
+      next.onclick = function(){ f2Pos++; renderQcm2(); };
+      wrap.appendChild(next);
+    };
+    answers.appendChild(b);
+  });
+  wrap.appendChild(answers);
+  zone.appendChild(wrap);
+}
+
+/* ============================== FIN DU COURS : MOTS CROISÉS ============================== */
+
+var MC_H = 15, MC_W = 15;
+
+function initMots(){
+  var occupee = {};
+  MOTS.forEach(function(m){
+    for(var i = 0; i < m.mot.length; i++){
+      var r = m.horiz ? m.lig : m.lig + i;
+      var c = m.horiz ? m.col + i : m.col;
+      occupee[r + "," + c] = true;
+    }
+  });
+  var nums = {}, num = 0;
+  Object.keys(occupee).forEach(function(k){
+    var p = k.split(","), r = +p[0], c = +p[1];
+    var occ = function(rr, cc){ return occupee[rr + "," + cc]; };
+    if((occ(r, c) && !occ(r, c - 1) && occ(r, c + 1)) || (occ(r, c) && !occ(r - 1, c) && occ(r + 1, c))) nums[k] = ++num;
+  });
+
+  var table = document.getElementById("mc-table");
+  for(var r = 0; r < MC_H; r++){
+    var tr = el("tr");
+    for(var c = 0; c < MC_W; c++){
+      var td = el("td");
+      if(occupee[r + "," + c]){
+        td.classList.add("case");
+        if(nums[r + "," + c]) td.appendChild(el("span", "num", String(nums[r + "," + c])));
+        var inp = document.createElement("input");
+        inp.maxLength = 1;
+        inp.dataset.r = r; inp.dataset.c = c;
+        inp.addEventListener("input", function(){
+          this.value = this.value.toUpperCase().replace(/[^A-Z]/g, "");
+          var n = document.querySelector('#mc-table input[data-r="' + this.dataset.r + '"][data-c="' + (+this.dataset.c + 1) + '"]');
+          var d = document.querySelector('#mc-table input[data-r="' + (+this.dataset.r + 1) + '"][data-c="' + this.dataset.c + '"]');
+          (n || d || this).focus();
+          (n || d || this).select && (n || d || this).select();
+        });
+        td.appendChild(inp);
+      }
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+
+  MOTS.forEach(function(m){
+    var k = m.lig + "," + m.col;
+    var li = el("li", "", "<strong>" + nums[k] + ". " + m.indice + "</strong> <small>(" + m.mot.length + " lettres)</small>");
+    document.getElementById(m.horiz ? "mc-clues-h" : "mc-clues-v").appendChild(li);
+  });
+
+  document.getElementById("mc-check").onclick = checkMots;
+  document.getElementById("mc-show").onclick = showMots;
+  document.getElementById("mc-clear").onclick = clearMots;
+}
+
+function motVersInputs(m){
+  var res = [];
+  for(var i = 0; i < m.mot.length; i++){
+    var r = m.horiz ? m.lig : m.lig + i;
+    var c = m.horiz ? m.col + i : m.col;
+    res.push(document.querySelector('#mc-table input[data-r="' + r + '"][data-c="' + c + '"]'));
+  }
+  return res;
+}
+
+function checkMots(){
+  var bonnes = 0;
+  document.querySelectorAll("#mc-table td.case").forEach(function(td){ td.classList.remove("ok", "ko"); });
+  MOTS.forEach(function(m){
+    var inputs = motVersInputs(m);
+    var ok = inputs.every(function(inp, i){ return inp.value === m.mot[i]; });
+    if(ok){
+      bonnes++;
+      inputs.forEach(function(inp){ inp.parentElement.classList.add("ok"); });
+    } else {
+      inputs.forEach(function(inp){
+        if(inp.value !== "") inp.parentElement.classList.add("ko");
+      });
+    }
+  });
+  var fb = document.getElementById("mc-feedback");
+  fb.style.display = "block";
+  fb.innerHTML = bonnes === MOTS.length ? "🎉 Bravo, les 12 mots sont trouvés !"
+    : bonnes + " mot(s) sur " + MOTS.length + ". Les cases rouges contiennent une erreur ; les cases vertes forment un mot juste.";
+}
+
+function showMots(){
+  document.querySelectorAll("#mc-table td.case").forEach(function(td){ td.classList.remove("ko"); });
+  MOTS.forEach(function(m){
+    var inputs = motVersInputs(m);
+    inputs.forEach(function(inp, i){
+      inp.value = m.mot[i];
+      inp.parentElement.classList.add("ok");
+    });
+  });
+  var fb = document.getElementById("mc-feedback");
+  fb.style.display = "block";
+  fb.style.background = "var(--green-l)";
+  fb.innerHTML = "Corrigé affiché. Cache-le et retente de tête : <button class='btn secondary' onclick='clearMots()'>Tout effacer</button>";
+}
+
+function clearMots(){
+  document.querySelectorAll("#mc-table input").forEach(function(inp){ inp.value = ""; });
+  document.querySelectorAll("#mc-table td.case").forEach(function(td){ td.classList.remove("ok", "ko"); });
+  document.getElementById("mc-feedback").style.display = "none";
+}
+
+/* ============================== FIN DU COURS : SOUS-MENU ============================== */
+
+document.querySelectorAll(".fin-sub button").forEach(function(btn){
+  btn.onclick = function(){
+    document.querySelectorAll(".fin-sub button").forEach(function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    document.querySelectorAll(".fin-mode").forEach(function(m){ m.classList.remove("visible"); });
+    document.getElementById(btn.dataset.mode).classList.add("visible");
+  };
+});
+
 /* ============================== NAVIGATION ============================== */
 
 document.querySelectorAll("nav button").forEach(function(btn){
@@ -587,6 +928,9 @@ initFlash();
 initQcm();
 initChrono();
 initHydra();
+initFlash2();
+initQcm2();
+initMots();
 </script>
 </body>
 </html>
